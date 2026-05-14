@@ -1,0 +1,107 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -272,
+        0
+      ],
+      "id": "ba038cdb-dc6f-4cb9-a6c2-03a1f465d693",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "execution.error.message",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        0
+      ],
+      "id": "46edd786-e2e4-494e-afc4-722ed2dd5093",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "c:\\n8n_outputs\\Weather.err",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        336,
+        0
+      ],
+      "id": "d83ba0e6-9f9d-4f0d-8124-28fa39b657d2",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c66dab92-eec8-4375-aa29-2881f2752447",
+              "name": "execution.error.message",
+              "value": "={{ new Date().toJSON().slice(0,10).replace(/-/g,'/') + '\\n' + 'Message:\\n' + $json.execution.error.message + '\\nStack:\\n' + $json.execution.error.stack + '\\n' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        0
+      ],
+      "id": "08a2dad2-4166-4f7d-b3e4-cabc30a6e5c9",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "71874910321d7d89eaab0d541cad4b275068d933d6863f2ae8fff37115eb25b7"
+  }
+}

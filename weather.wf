@@ -1,0 +1,334 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "path": "d2b689e8-e862-407e-9bb4-aafbf4189692",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -240,
+        -80
+      ],
+      "id": "5790d8b2-e273-4de9-80ca-a8677a28bdf3",
+      "name": "Webhook",
+      "webhookId": "d2b689e8-e862-407e-9bb4-aafbf4189692"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=50.8608&longitude=17.4674&daily=sunrise,sunset&hourly=temperature_2m,precipitation,precipitation_probability&current=temperature_2m,precipitation&timezone=Europe%2FBerlin&forecast_days=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "0c7e007d-0bf5-4b3c-9fea-104c824c0872",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Using these data provide a human-readable weatherforecast. Do not use markdown, use pure HTML without '```html'. do not use tables. Use only language from the country from latitude and longitude:  {{ JSON.stringify($json.output[0].content[0].text) }}. "
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        512,
+        112
+      ],
+      "id": "3bc98cf8-3431-410f-b386-8b4e67c0497b",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "bx6jvyluozlqICQP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        48
+      ],
+      "id": "7adfc45f-c6f1-4fd9-b17a-a9306506abb1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "toRecipients": "yauheni_tarhonski@outlook.com",
+        "subject": "Weather Forecast",
+        "bodyContent": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        784,
+        112
+      ],
+      "id": "af7b9c17-7078-4f42-9048-a969b14969e8",
+      "name": "Send a message",
+      "webhookId": "d5356b86-e9aa-44cc-9847-aa74b590f041",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "YRBlNpoppFlbEtih",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You will get an weather forecast. Using Input Data try to understand - is today a rainy or not.\nIf yes, you need use this answer, without any explanations or other text: \n'It's a rainy day'\nIf not, you need repeat an input data in it's original JSON format, without any explanations or other text, or ''```json' mark.\nInpud data:\n{{ JSON.stringify($json) }}\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        -16
+      ],
+      "id": "50c24574-d1b5-4a8a-87d7-48bdd8c19981",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "bx6jvyluozlqICQP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c73ca51b-783f-4543-9b66-f39c216f535c",
+              "leftValue": "={{ $json.output[0].content[0].text }}",
+              "rightValue": "It's a rainy day",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        336,
+        -16
+      ],
+      "id": "c1a1917f-c3d4-4d39-9bf2-606f08d00827",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "c:\\n8n_outputs\\n8ntest.log",
+        "dataPropertyName": "=data",
+        "options": {
+          "append": true
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        848,
+        -48
+      ],
+      "id": "9ec42a74-3417-496c-aa88-8ea2c6acce09",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "=output[0].content[0].text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        -48
+      ],
+      "id": "b5ce32cd-77bd-428f-9064-64e3e7076bc1",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f63a85a5-f0be-499d-98b7-0b70bb9ec87d",
+              "name": "output[0].content[0].text",
+              "value": "={{new Date().toJSON().slice(0,10).replace(/-/g,'/') + ' ' + $json.output[0].content[0].text + '\\n'}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -48
+      ],
+      "id": "f518d00f-7eb2-434d-91eb-d101021cb509",
+      "name": "Edit Fields"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "71874910321d7d89eaab0d541cad4b275068d933d6863f2ae8fff37115eb25b7"
+  }
+}
